@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Casa María Madre · Aplicaciones</title>
+  <meta name="description" content="Aplicaciones de Casa María Madre">
+  <meta name="theme-color" content="#7A1D0B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Casa MM">
+  <link rel="icon" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="comun.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-titulo">
+      <span class="vista">Casa María Madre</span>
+    </div>
+  </header>
+  <div class="franja-pruebas" id="franja" hidden>PANEL DE PRUEBAS – las tarjetas abren las apps reales</div>
+
+  <main>
+    <h3>Aplicaciones</h3>
+    <div class="apps" id="apps">
+      <noscript>
+        <a class="tarjeta app" href="/reservas/"><span class="app-txt"><span class="app-nombre">Gestión de reservas</span></span></a>
+        <a class="tarjeta app" href="/menus/"><span class="app-txt"><span class="app-nombre">Menús</span></span></a>
+        <a class="tarjeta app" href="/tareas/"><span class="app-txt"><span class="app-nombre">Tareas</span></span></a>
+      </noscript>
+    </div>
+    <p class="pie" id="pie">Cada app tiene sus propias personas y claves</p>
+  </main>
+
+  <script src="apps.js"></script>
+  <script>
+  /* Pinta una tarjeta por cada app de apps.js. El panel no guarda nada ni lee datos de las apps. */
+  (function () {
+    var P = window.PANEL;
+    if (!P || !P.APPS) return;
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var html = P.APPS.map(function (a) {
+      var activa = a.estado === 'activa' && a.url;
+      var icono = a.icono
+        ? '<img class="app-icono" src="' + esc(a.icono) + '" alt="" width="48" height="48">'
+        : '<span class="app-icono vacio-icono" aria-hidden="true">' + esc((a.nombre || '?').charAt(0)) + '</span>';
+      var txt = '<span class="app-txt"><span class="app-nombre">' + esc(a.nombre) + '</span>' +
+        '<span class="app-desc">' + (activa ? esc(a.texto) : 'Próximamente') + '</span></span>';
+      return activa
+        ? '<a class="tarjeta app" href="' + esc(a.url) + '">' + icono + txt + '<span class="app-flecha" aria-hidden="true">›</span></a>'
+        : '<div class="tarjeta app proximamente" aria-disabled="true">' + icono + txt + '</div>';
+    }).join('');
+    document.getElementById('apps').innerHTML = html;
+    document.getElementById('pie').textContent = 'Panel ' + P.VERSION + ' · Cada app tiene sus propias personas y claves';
+    if (P.ENTORNO === 'pruebas') document.getElementById('franja').hidden = false;
+  })();
+  </script>
+</body>
+</html>
